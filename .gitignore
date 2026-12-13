@@ -1,4 +1,4 @@
-# Python
+﻿# Python
 __pycache__/
 *.py[cod]
 .venv/
@@ -15,3 +15,7 @@ data/
 
 # Env
 .env
+
+# Secrets
+
+k8s/secret.yaml

@@ -1,24 +1,12 @@
-apiVersion: apps/v1
+﻿apiVersion: apps/v1
 kind: Deployment
 metadata:
-  annotations:
-    deployment.kubernetes.io/revision: "1"
-  labels:
-    app: storingsmelder
   name: storingsmelder
-  namespace: default
 spec:
-  progressDeadlineSeconds: 600
-  replicas: 2
-  revisionHistoryLimit: 10
+  replicas: 3
   selector:
     matchLabels:
       app: storingsmelder
-  strategy:
-    rollingUpdate:
-      maxSurge: 25%
-      maxUnavailable: 25%
-    type: RollingUpdate
   template:
     metadata:
       labels:
@@ -26,17 +14,22 @@ spec:
     spec:
       containers:
       - image: ghcr.io/niklasucll/storingsmelder:1.4
-        imagePullPolicy: Always
-        name: storingsmelder
-        resources: {}
-        terminationMessagePath: /dev/termination-log
-        terminationMessagePolicy: File
+        name: web
         ports:
             - containerPort: 8000
       imagePullSecrets:
       - name: ghcr-login-secret
-      dnsPolicy: ClusterFirst
-      restartPolicy: Always
-      schedulerName: default-scheduler
-      securityContext: {}
-      terminationGracePeriodSeconds: 30
+env:
+  - name: POSTGRES_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: db-secret
+        key: POSTGRES_PASSWORD
+  - name: APP_TITEL
+    valueFrom:
+      secretKeyRef:
+        name: app-config
+        key: POSTGRES_PASSWORD
+envFrom:
+  - configMapRef:
+    name: app-config
